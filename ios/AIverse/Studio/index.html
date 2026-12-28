@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101112">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; media-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>AIverse Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script src="../assist.js" defer></script>
+<script src="project.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><button class="brand" data-go="discover" aria-label="AIverse home"><svg width="33" height="33" viewBox="0 0 32 32"><path d="M2 27 14 4h5l-2 9-7 14zm12 0 6-13 9 13h-7l-2-4-2 4z" fill="currentColor"/></svg>AIverse</button><div class="grow"></div><button id="create" data-go="create">Create</button><button id="settings" aria-label="Settings" data-go="settings"></button></header>
+<main aria-live="off"></main>
+<nav aria-label="Primary navigation"></nav>
+<input type="file" id="readProject" accept=".json,application/json" hidden>
+<input type="file" id="readPhoto" accept="image/*" hidden>
+<div id="status" role="status" hidden></div>
+<dialog id="sheet"><div class="row"><h2 id="dialogTitle"></h2><div class="grow"></div><button data-act="close" aria-label="Close">×</button></div><div id="details"></div></dialog>
+</body></html>

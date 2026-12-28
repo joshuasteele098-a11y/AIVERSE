@@ -1,0 +1,28 @@
+name: AIverse iPhone check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios/**']
+    paths: ['ios/**', 'public/**', '.github/workflows/aiverse-ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    timeout-minutes: 22
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test studio logic
+        run: node --test ios/Tests/*.test.cjs
+      - name: Build, install and launch on an iPhone simulator
+        run: bash ios/check-mac.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iPhone-preview
+          path: |
+            build/AIverse-Discover.png
+            build/AIverse-test.mp4
+          retention-days: 5
