@@ -24,10 +24,13 @@ if ! xcrun simctl list devices booted | grep -q "$device"; then
 fi
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
+if test -n "${GITHUB_ACTIONS:-}"; then
+  xcrun simctl status_bar "$device" override --time 09:41 --batteryLevel 100 --batteryState charged --wifiBars 3 --cellularBars 4 || true
+fi
 run="$(uuidgen | tr '[:lower:]' '[:upper:]')"
 xcrun simctl launch --terminate-running-process "$device" "$identifier" -studio-check "$run"
 container="$(xcrun simctl get_app_container "$device" "$identifier" data)"
-for _ in {1..45}; do
+for _ in {1..75}; do
   if test -s "$container/tmp/$run.ok"; then break; fi
   sleep 1
 done
@@ -35,4 +38,19 @@ xcrun simctl io "$device" screenshot "$PWD/build/AIverse-Discover.png"
 test -s "$container/tmp/$run.ok" || { echo "Studio launch or movie export check failed"; exit 1; }
 test -s "$container/tmp/$run.mp4"
 cp "$container/tmp/$run.mp4" "$PWD/build/AIverse-test.mp4"
-echo "Open build/AIverse-Discover.png and check the artwork, cards and controls."
+if test -n "${GITHUB_ACTIONS:-}"; then
+  for screen in Create Storyboard Battle; do
+    proof="$(uuidgen | tr '[:lower:]' '[:upper:]')"
+    xcrun simctl launch --terminate-running-process "$device" "$identifier" -studio-check "$proof" "$screen"
+    for _ in {1..30}; do
+      if test -s "$container/tmp/$proof.ok"; then break; fi
+      sleep 1
+    done
+    test -s "$container/tmp/$proof.ok" || { echo "$screen view unavailable"; exit 1; }
+    sleep 2
+    xcrun simctl io "$device" screenshot "$PWD/build/AIverse-$screen.png"
+  done
+  xcrun simctl status_bar "$device" clear || true
+fi
+sips -g pixelWidth -g pixelHeight build/AIverse-*.png
+echo "Inspect the iPhone screenshots for cropping, titles and artwork."

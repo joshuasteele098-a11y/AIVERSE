@@ -89,16 +89,43 @@ private final class StudioController: UIViewController, WKNavigationDelegate,
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-studio-check"), args.indices.contains(i + 1),
               let run = UUID(uuidString: args[i + 1]) else { return }
-        verifyLaunch(run, remaining: 24)
+        let screen = args.indices.contains(i + 2) ? args[i + 2] : "Discover"
+        verifyLaunch(run, screen: screen, remaining: 48)
     }
 
-    private func verifyLaunch(_ run: UUID, remaining: Int) {
+    private func verifyLaunch(_ run: UUID, screen: String, remaining: Int) {
         let check = "booted && !panic && !!native && !!document.querySelector('.hero') && document.querySelectorAll('.tile').length === 7"
         web.evaluateJavaScript(check) { [weak self] result, _ in
             guard result as? Bool == true else {
                 if remaining > 0 {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        self?.verifyLaunch(run, remaining: remaining - 1)
+                        self?.verifyLaunch(run, screen: screen, remaining: remaining - 1)
+                    }
+                }
+                return
+            }
+            if screen != "Discover" {
+                // Populate real controls in memory, leaving the library untouched.
+                let script: String
+                switch screen {
+                case "Create":
+                    script = "go('create'); document.querySelectorAll('[data-new]').length === 5"
+                case "Storyboard":
+                    script = """
+                    origin = 'create'; page = 'edit'; job = Project.read(catalog.find(v => v.id === 'train'));
+                    index = 1; render(); !!document.querySelector('#stage')
+                    """
+                case "Battle":
+                    script = """
+                    origin = 'discover'; entry = catalog.find(v => v.id === 'tide'); page = 'battle';
+                    render(); !!document.querySelector('video')
+                    """
+                default: return
+                }
+                self?.web.evaluateJavaScript(script) { visible, _ in
+                    if visible as? Bool == true {
+                        let proof = FileManager.default.temporaryDirectory.appendingPathComponent(run.uuidString + ".ok")
+                        try? Data("OK".utf8).write(to: proof, options: .atomic)
                     }
                 }
                 return

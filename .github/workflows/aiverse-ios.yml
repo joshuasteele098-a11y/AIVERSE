@@ -16,13 +16,16 @@ jobs:
           persist-credentials: false
       - name: Test studio logic
         run: node --test ios/Tests/*.test.cjs
+      - name: Verify an unsigned release archive for iPhone hardware
+        run: bash ios/check-release.sh
       - name: Build, install and launch on an iPhone simulator
+        if: ${{ !cancelled() }}
         run: bash ios/check-mac.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: iPhone-preview
           path: |
-            build/AIverse-Discover.png
+            build/AIverse-*.png
             build/AIverse-test.mp4
           retention-days: 5
